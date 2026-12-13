@@ -1,0 +1,17 @@
+{
+  "name": "rift-arena-pixel-pvp",
+  "version": "4.4.0",
+  "private": true,
+  "description": "Rift Arena with server-stored username/password accounts",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
