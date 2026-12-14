@@ -11,7 +11,7 @@ app.get('/health',(req,res)=>{
     maxPlayers:20
   });
 });
-const PORT=process.env.PORT||3000,MAX=20,W=2400,H=1800,DATA=path.join(process.env.DATA_DIR||__dirname,'accounts.json');
+const PORT=process.env.PORT||3000,MAX=20,SPEED=127,W=2400,H=1800,DATA=path.join(process.env.DATA_DIR||__dirname,'accounts.json');
 let accounts={};try{accounts=JSON.parse(fs.readFileSync(DATA,'utf8'))}catch{}
 function saveAccounts(){try{const tmp=DATA+'.tmp';fs.writeFileSync(tmp,JSON.stringify(accounts,null,2),{encoding:'utf8',mode:0o600});fs.renameSync(tmp,DATA);return true}catch(e){console.error('계정 저장 실패',e);return false}}
 function passHash(password,salt){return new Promise((res,rej)=>crypto.scrypt(password,salt,64,(e,k)=>e?rej(e):res(k.toString('hex'))))}
@@ -26,9 +26,9 @@ function makeBot(x,y,kind='enemy',owner=null){return {id:'bot'+(++botSerial),nam
 for(let i=0;i<5;i++)bots.push(makeBot(180+i*470,250+(i%2)*900));
 const r1=n=>Math.round(n*10)/10;
 function pub(p){return {id:p.id,name:p.name,x:r1(p.x),y:r1(p.y),hp:p.hp,maxHp:p.maxHp,kills:p.kills,deaths:p.deaths,ability:p.ability,face:Math.round(p.face*100)/100,stunned:p.stunned>now()}}
-function state(){return {players:[...players.values()].filter(p=>p.authenticated).map(pub),bots:bots.filter(b=>b.hp>0).map(b=>({id:b.id,name:b.name,x:r1(b.x),y:r1(b.y),hp:b.hp,maxHp:b.maxHp,kind:b.kind})),map:MAPS[mapIndex],seconds:Math.max(0,300-Math.floor((now()-mapChanged)/1000))}}
+function state(){return {players:[...players.values()].filter(p=>p.authenticated).map(pub),bots:bots.filter(b=>b.hp>0).map(b=>({id:b.id,name:b.name,x:r1(b.x),y:r1(b.y),hp:b.hp,maxHp:b.maxHp,kind:b.kind})),map:MAPS[mapIndex],seconds:Math.max(0,300-Math.floor((now()-mapChanged)/1000)),spd:SPEED}}
 function emit(){io.emit('state',state())}
-function respawn(p){p.respawnAt=now()+2200}
+function respawn(p){p.deadAt=now();p.respawnAt=now()+1800}
 function persist(p){if(!p?.accountKey||!accounts[p.accountKey])return;Object.assign(accounts[p.accountKey],{kills:p.kills,deaths:p.deaths,owned:p.owned,ability:p.ability});saveAccounts()}
 function kill(attacker,target){if(target.hp>0)return;attacker.kills++;persist(attacker);if(target.bot){target.hp=0;target.respawn=now()+1800}else{target.deaths++;persist(target);respawn(target)}io.emit('feed',{text:`${attacker.name} 처치!`})}
 function targetsFor(p){return [...players.values()].filter(t=>t.authenticated&&t.id!==p.id&&t.hp>0&&t.respawnAt<=now()).concat(bots.filter(b=>b.hp>0&&!(b.kind==='ally'&&b.owner===p.id)))}
@@ -81,10 +81,11 @@ io.on('connection',s=>{
  s.on('buy',name=>{if(!p.authenticated||!Object.hasOwn(COSTS,name))return;let price=COSTS[name];if(p.owned.includes(name)){s.emit('notice','이미 보유한 능력이야.');return}if(p.kills<price){s.emit('notice',`${price}킬이 필요해.`);return}p.owned.push(name);persist(p);s.emit('purchased',{name,owned:p.owned,kills:p.kills});emit()});
  s.on('select',name=>{if(p.authenticated&&p.owned.includes(name)){p.ability=name;persist(p);s.emit('selected',name);emit()}});
  s.on('attack',()=>{if(!p.authenticated)return;let t=now();if(t-p.lastAttack<420||p.hp<=0||p.respawnAt>t)return;p.lastAttack=t;let list=targetsFor(p).filter(x=>dist(x,p)<112).sort((a,b)=>dist(a,p)-dist(b,p)),v=list[0];if(!v){s.emit('notice','사거리 안에 적이 없어.');return}damage(p,v,24,32);io.emit('effect',{x:v.x,y:v.y,type:'hit'});emit()});
+ s.on('revive',()=>{if(!p.authenticated||p.hp>0||now()-(p.deadAt||0)<700)return;p.respawnAt=0;p.hp=100;p.x=1150+Math.random()*100;p.y=850+Math.random()*100;s.emit('notice','전투에 복귀했어!');emit()});
  s.on('skill',slot=>{if(p.authenticated)useSkill(p,slot===2?2:1)});s.on('disconnect',()=>{persist(p);players.delete(s.id);for(let i=bots.length-1;i>=0;i--)if(bots[i].kind==='ally'&&bots[i].owner===p.id)bots.splice(i,1);emit()});
 });
 let lastTick=now(),tickN=0;
-setInterval(()=>{let t=now(),dk=Math.min(3,Math.max(.5,(t-lastTick)/33));lastTick=t;tickN++;for(const p of players.values()){if(!p.authenticated)continue;if(p.respawnAt&&t>=p.respawnAt){p.respawnAt=0;p.hp=100;p.x=1150+Math.random()*100;p.y=850+Math.random()*100;p.input={x:0,y:0};p.socket.emit('notice','전투에 복귀했어!')}if(p.hp>0&&p.respawnAt<=t&&p.stunned<=t){let n=Math.hypot(p.input.x,p.input.y)||1,speed=3.7*dk;p.x=clamp(p.x+p.input.x/n*speed,34,W-34);p.y=clamp(p.y+p.input.y/n*speed,42,H-34)}if(p.hp>0&&p.poisonUntil>t&&Math.random()<.08)p.hp=Math.max(1,p.hp-1)}
+setInterval(()=>{let t=now(),dk=Math.min(3,Math.max(.5,(t-lastTick)/33)),dts=Math.min(.1,Math.max(0,(t-lastTick)/1000));lastTick=t;tickN++;for(const p of players.values()){if(!p.authenticated)continue;if(p.respawnAt&&t>=p.respawnAt){p.respawnAt=0;p.hp=100;p.x=1150+Math.random()*100;p.y=850+Math.random()*100;p.socket.emit('notice','전투에 복귀했어!')}if(p.hp<=0&&!p.respawnAt)respawn(p);if(p.hp>0&&p.respawnAt<=t&&p.stunned<=t){let n=Math.hypot(p.input.x,p.input.y)||1,speed=SPEED*dts;p.x=clamp(p.x+p.input.x/n*speed,34,W-34);p.y=clamp(p.y+p.input.y/n*speed,42,H-34)}if(p.hp>0&&p.poisonUntil>t&&Math.random()<.08)p.hp=Math.max(1,p.hp-1)}
  for(const b of bots){if(b.hp<=0){if(b.respawn&&t>=b.respawn){b.hp=100;b.x=100+Math.random()*(W-200);b.y=100+Math.random()*(H-200);b.respawn=0}continue}if(b.kind==='ally'){let owner=players.get(b.owner);if(!owner)continue;let enemy=targetsFor(owner).filter(x=>x!==b).sort((a,c)=>dist(a,b)-dist(c,b))[0];if(enemy){let d=dist(enemy,b);if(d>38){b.x=clamp(b.x+(enemy.x-b.x)/d*2.2*dk,34,W-34);b.y=clamp(b.y+(enemy.y-b.y)/d*2.2*dk,42,H-34)}else if(Math.random()<.08)damage(owner,enemy,8,15)}}else{let ts=[...players.values()].filter(x=>x.authenticated&&x.hp>0&&x.respawnAt<=t);if(ts.length){let target=ts.sort((a,c)=>dist(a,b)-dist(c,b))[0],d=dist(target,b);if(d>34&&b.slowUntil<t){b.x=clamp(b.x+(target.x-b.x)/d*.95*dk,34,W-34);b.y=clamp(b.y+(target.y-b.y)/d*.95*dk,42,H-34)}else if(d<=36&&Math.random()<.025){target.hp-=4;if(target.hp<=0){target.deaths++;persist(target);respawn(target)}}}}}
  if(t-mapChanged>=300000){mapIndex=Math.floor(Math.random()*MAPS.length);mapChanged=t;io.emit('notice',`전장이 ${MAPS[mapIndex]}(으)로 바뀌었어.`)}if(tickN%2===0){lastBroadcast=t;emit()}},33);
 server.listen(PORT,'0.0.0.0',()=>console.log('Rift Arena listening on '+PORT));
