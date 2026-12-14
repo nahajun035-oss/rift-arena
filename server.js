@@ -1,88 +1,109 @@
-const express=require('express'),http=require('http'),{Server}=require('socket.io'),fs=require('fs'),path=require('path'),crypto=require('crypto');
-const app=express(),server=http.createServer(app),io=new Server(server,{maxHttpBufferSize:1e5});
-app.use(express.static(__dirname));
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>RIFT ARENA — Pixel Brawl</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nanum+Gothic:wght@400;700;800&display=swap"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/quiple/galmuri@latest/dist/galmuri.css"><style>
+:root{--gold:#f5d17d;--paper:#f4e8c9;--dark:#111a18;--panel:#27362d;--line:#806c48;--mint:#b6d69b}*{box-sizing:border-box}body{margin:0;background:#111a18;color:var(--paper);font-family:'Galmuri11','Nanum Gothic','Malgun Gothic',sans-serif;-webkit-font-smoothing:none}button,input{font:inherit;border-radius:0}button{cursor:pointer;color:#fff0ce;background-color:#405a40;background-image:repeating-linear-gradient(0deg,#536d4b 0 4px,#405a40 4px 8px);border:3px solid #111b16;box-shadow:inset 0 0 0 2px #89966a,0 4px 0 #080e0b;padding:11px 15px;font-weight:800;transition:filter .12s,transform .12s}button:hover{filter:brightness(1.18);transform:translateY(-1px)}button:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px #89966a,0 1px 0 #080e0b}button:disabled{opacity:.4;cursor:not-allowed;transform:none}.hidden{display:none!important}.screen{position:fixed;inset:0;display:grid;place-items:center;padding:14px;background-color:#17251c;background-image:repeating-linear-gradient(0deg,#1d3024 0 8px,#19291f 8px 16px),repeating-linear-gradient(90deg,#1d3024 0 8px,#19291f 8px 16px);background-blend-mode:screen}.screen:before{content:"";position:absolute;inset:0;opacity:.16;pointer-events:none;background-image:linear-gradient(45deg,#fff 1px,transparent 1px),linear-gradient(-45deg,#000 1px,transparent 1px);background-size:8px 8px}.panel{position:relative;width:min(940px,96vw);max-height:94vh;overflow:auto;padding:clamp(17px,3vw,32px);background-color:#293c30;background-image:repeating-linear-gradient(0deg,#344a38 0 8px,#293c30 8px 16px),repeating-linear-gradient(90deg,#344a38 0 8px,#293c30 8px 16px);border:5px solid #111a16;box-shadow:inset 0 0 0 3px #a18a57,9px 11px 0 #080e0dcc}.eyebrow{color:#c2d99d;font-size:11px;letter-spacing:3px;font-weight:800}.pixelTitle{font-family:'Press Start 2P',monospace;font-size:clamp(25px,5vw,48px);line-height:1.55;color:#ffdf91;text-shadow:4px 4px #68432b,7px 7px #111}.desc{color:#d0d0b5;line-height:1.8;font-size:14px}.field{width:100%;padding:14px;border-radius:0;background:#151f1b;border:3px solid #111;color:#fff1d0;margin:12px 0 18px}.menu{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}.menu button{min-height:94px;font-size:16px}.menu small{display:block;color:#d4d8ad;margin-top:9px;font-size:11px}.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.chip{border:2px solid #8b7952;background:#18251f;padding:8px 12px;color:#f5d98c;font-size:12px}.arena{position:fixed;inset:0;background:#17231e}.hud{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background-color:#2d4434;background-image:repeating-linear-gradient(0deg,#3b543d 0 6px,#2d4434 6px 12px);border-bottom:4px solid #101713;font-size:12px;gap:10px}.hud strong{color:#f4d27f}.hud button{padding:7px 11px}.arena{overflow:hidden}#field{position:absolute;left:0;top:58px;display:block;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:-moz-crisp-edges;touch-action:none}#labels{position:absolute;left:0;top:58px;pointer-events:none}.bottom{position:absolute;bottom:13px;left:50%;transform:translateX(-50%);display:flex;gap:9px}.bottom button{min-width:98px;padding:10px}.bottom small{display:block;font-size:10px;color:#d4d7a8;margin-top:4px}.touch{position:absolute;bottom:14px;right:14px;display:none;grid-template-columns:repeat(3,48px);gap:4px}.touch button{padding:0;height:44px}.touch button:nth-child(1){grid-column:2}.touch button:nth-child(2){grid-column:1;grid-row:2}.touch button:nth-child(3){grid-column:2;grid-row:2}.touch button:nth-child(4){grid-column:3;grid-row:2}.miniMap{position:absolute;top:68px;right:12px;width:120px;height:90px;border:3px solid #111;background:#1d3024;image-rendering:pixelated;opacity:.94;pointer-events:none}@media(max-width:650px){.miniMap{width:82px;height:62px;top:64px;right:6px}}.feed{position:absolute;top:68px;left:14px;color:#f4e6bd;font-size:12px;text-shadow:2px 2px #111;pointer-events:none}.toast{position:fixed;top:68px;left:50%;transform:translateX(-50%);padding:12px 18px;background:#293c30;border:3px solid #d0ad63;color:#fff0c8;z-index:20;max-width:90vw;text-align:center;box-shadow:4px 5px #1119}.shopGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;max-height:58vh;overflow:auto;margin-top:15px;padding:2px}.card{display:flex;justify-content:space-between;align-items:center;gap:8px;background-color:#1d2d24;background-image:repeating-linear-gradient(90deg,#263a2d 0 6px,#1d2d24 6px 12px);border:2px solid #776b4c;padding:11px}.card b{color:#f4d58a}.card small{display:block;color:#c8cba9;margin-top:5px;font-size:11px;line-height:1.4}.card button{padding:8px 10px;font-size:12px;min-width:75px}.tip{font-size:12px;color:#c5c7a4}.keycap{display:inline-block;padding:3px 7px;border:2px solid #99855a;background:#1a251e;color:#f4d88f;font-weight:800}.statline{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.sectionTitle{color:#f2d38c;margin:8px 0;font-size:17px}@media(max-width:650px){.menu{grid-template-columns:1fr}.shopGrid{grid-template-columns:1fr}.touch{display:grid}.bottom{left:10px;transform:none;bottom:75px}.bottom button{min-width:64px;padding:7px 4px}.hud{font-size:10px;padding:0 7px}.hud button{padding:6px}.pixelTitle{font-size:25px}}
 
-app.get('/',(req,res)=>{
-  res.sendFile(path.join(__dirname,'index.html'));
-});
+#intro{z-index:50;padding:0;overflow:hidden;background:#079bdc;cursor:pointer}
+#intro:before{content:"";position:absolute;inset:-24px;background:url('/intro_pixel_art.png') center/cover no-repeat;filter:blur(18px) brightness(.62);transform:scale(1.08)}
+.intro-art{position:absolute;inset:0;display:grid;place-items:center}
+.intro-art img{width:100%;height:100%;object-fit:contain;image-rendering:auto;filter:saturate(1.08);}
+.intro-ui{position:absolute;left:50%;bottom:clamp(16px,4vh,38px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:12px;width:min(92vw,440px);text-align:center;pointer-events:none}
+.intro-name{font-family:'Press Start 2P',monospace;color:#fff2a1;font-size:clamp(17px,3vw,27px);line-height:1.5;text-shadow:3px 3px #6b321c,6px 6px #101010;letter-spacing:1px}
+.intro-start{pointer-events:auto;min-width:220px;padding:14px 22px;font-family:'Press Start 2P',monospace;font-size:11px;color:#fff8d8;background:#b74a24;border:4px solid #211710;box-shadow:inset 0 0 0 2px #f2a65b,0 6px 0 #211710;animation:introPulse 1.15s steps(2,end) infinite}
+@keyframes introPulse{50%{filter:brightness(1.3);transform:translateY(-2px)}}
+.intro-hint{font-size:10px;color:#fff;text-shadow:2px 2px #111;letter-spacing:2px}
+@media(max-aspect-ratio:4/5){.intro-art img{object-fit:cover;object-position:center 52%}.intro-ui{bottom:12px}}
+</style></head><body>
+<div id="intro" class="screen">
+ <div class="intro-art"><img src="/intro_pixel_art.png" alt="C.A 픽셀 아레나 오프닝 장면"></div>
+ <div class="intro-ui"><div class="intro-name">RIFT ARENA</div><button id="introStart" class="intro-start">▶ START GAME</button><div class="intro-hint">CLICK / TAP / PRESS ENTER</div></div>
+</div>
+<div id="home" class="screen hidden"><div class="panel"><div class="eyebrow">A PIXEL BRAWL ADVENTURE · ONLINE ARENA</div><div class="pixelTitle">RIFT<br>ARENA</div><p class="desc">오래된 숲과 무너진 성채 사이, 균열의 전장에서 살아남아라.<br>전투로 킬을 모으고 19가지 전투 능력을 해금해 최강의 투사가 되어라.</p><label class="eyebrow">계정 이름</label><input id="nickname" class="field" maxlength="14" autocomplete="username" placeholder="2~14자 계정 이름을 입력해줘"><label class="eyebrow">비밀번호</label><input id="password" type="password" class="field" maxlength="64" autocomplete="current-password" placeholder="4자 이상"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button id="login">▶ 로그인</button><button id="register">✦ 새 계정 만들기</button></div><div class="statline"><span class="chip">최대 20명</span><span class="chip">AI 전투원 5명</span><span class="chip">넓은 탐험형 전장</span></div><p class="tip">이메일 없이 계정 이름과 비밀번호만으로 가입할 수 있어. 킬 수와 해금한 능력은 게임 서버에 저장돼.</p></div></div>
+<div id="lobby" class="screen hidden"><div class="panel"><div class="bar"><span class="eyebrow">전투 준비 구역</span><span class="chip" id="conn">연결 중</span></div><div class="pixelTitle" style="font-size:clamp(20px,4vw,32px)">전사의 야영지</div><p class="desc">야영지에서 장비를 정비하고 결투장으로 출전하자. 킬을 모으면 더 강력한 능력이 열린다.</p><div class="menu"><button id="fight">⚔ 전투 시작<small>공용 결투장 출전</small></button><button id="shop">▣ 능력 상점<small>킬로 능력 해금</small></button><button id="equip">✦ 능력 장착<small>보유 능력 변경</small></button></div><div class="bar"><span class="chip" id="lobbyInfo">킬 0 · 보유 능력 1개</span><button id="shareRoom">친구 초대 주소 복사</button><button id="exit">연결 종료</button></div><p class="tip" id="shareHint">같은 서버 주소로 접속한 친구와 같은 전장에서 만날 수 있어.</p><p class="tip">이동: WASD / 방향키 · 공격: Q · 스킬: E, R</p></div></div>
+<div id="shopScreen" class="screen hidden"><div class="panel"><div class="bar"><div><div class="eyebrow">ABILITY ARCHIVE</div><h2 id="shopTitle">능력 상점</h2></div><button id="close">돌아가기</button></div><p class="desc">능력마다 서로 다른 두 가지 기술이 있어. 킬 조건을 달성하면 구매할 수 있어.</p><div class="chip" id="wallet">현재 킬: 0</div><div id="cards" class="shopGrid"></div></div></div>
+<div id="game" class="arena hidden"><div class="hud"><span><strong>RIFT ARENA</strong> · <span id="mapName">초원의 결투장</span></span><span>전장 변경 <strong id="timer">5:00</strong></span><span>킬 <strong id="kills">0</strong> · HP <strong id="hp">100</strong></span><button id="toLobby">로비</button></div><canvas id="field"></canvas><canvas id="labels"></canvas><canvas id="miniMap" class="miniMap" width="240" height="180"></canvas><div class="feed" id="feed"></div><div class="bottom"><button id="q">Q <small>기본 공격</small></button><button id="e">E <small>스킬 1</small></button><button id="r">R <small>스킬 2</small></button></div><div class="touch"><button data-dir="up">▲</button><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div></div><div id="toast" class="toast hidden"></div>
 
-app.get('/health',(req,res)=>{
-  res.json({
-    ok:true,
-    game:'RIFT ARENA',
-    players:[...players.values()].filter(p=>p.authenticated).length,
-    maxPlayers:20
-  });
-});
-const PORT=process.env.PORT||3000,MAX=20,W=2400,H=1800,DATA=path.join(__dirname,'accounts.json');
-let accounts={};try{accounts=JSON.parse(fs.readFileSync(DATA,'utf8'))}catch{}
-function saveAccounts(){try{const tmp=DATA+'.tmp';fs.writeFileSync(tmp,JSON.stringify(accounts,null,2),{encoding:'utf8',mode:0o600});fs.renameSync(tmp,DATA);return true}catch(e){console.error('계정 저장 실패',e);return false}}
-function passHash(password,salt){return crypto.scryptSync(password,salt,64).toString('hex')}
-function safeName(n){return String(n||'').trim().replace(/[<>]/g,'').slice(0,14)}
-const MAPS=['초원의 결투장','모래 유적','거대한 나무','잊힌 성채','얼음 협곡','화산 회랑'];
-const COSTS={Fist:0,Gravity:10,Soap:15,Earthquake:20,Storm:30,'Bot Summon':35,Mecha:40,Poseidon:45,Alchemist:50,Character:55,Thor:60,'Blood God':70,Bone:80,Static:90,Lava:100,'Soul Harvester':105,Plant:110,Spider:130,'The World':200};
-const SKILLS={
- Fist:[['주먹 연타',100,22,38,'melee'],['강타',125,34,75,'dash']],Gravity:[['중력장',180,20,90,'pull'],['중력 반전',150,30,105,'lift']],Soap:[['미끄럼 돌진',160,28,100,'dash'],['비눗방울 폭발',145,32,65,'push']],Earthquake:[['지면 강타',190,34,110,'push'],['균열 파동',260,24,65,'line']],Storm:[['돌풍',210,26,100,'push'],['폭풍 소용돌이',190,20,110,'pull']], 'Bot Summon':[['호위병 소환',0,0,0,'summon'],['돌격 명령',210,25,90,'push']],Mecha:[['레이저 포격',280,35,0,'line'],['강철 해머',145,45,120,'push']],Poseidon:[['삼지창 투척',300,38,0,'line'],['해일 소환',220,34,110,'push']],Alchemist:[['산성 물약',190,30,45,'poison'],['회복 비약',0,0,0,'heal']],Character:[['검사의 회전베기',155,32,90,'push'],['마법사의 별빛',230,36,45,'line']],Thor:[['묠니르 투척',300,40,0,'line'],['천둥 강림',190,48,120,'push']], 'Blood God':[['핏빛 촉수',210,30,75,'pull'],['생명 흡수',155,25,35,'drain']],Bone:[['푸른 뼈 장벽',180,28,70,'slow'],['주황 뼈 폭발',175,35,95,'push']],Static:[['연쇄 번개',250,26,45,'chain'],['과부하',165,42,90,'stun']],Lava:[['용암 웅덩이',190,25,30,'lava'],['화산 분출',220,40,120,'push']], 'Soul Harvester':[['영혼 사슬',210,32,70,'pull'],['수확자의 일격',145,48,100,'drain']],Plant:[['덩굴 속박',220,25,35,'root'],['가시 폭발',170,34,90,'push']],Spider:[['거미줄 발사',260,24,45,'root'],['웹 스윙',180,38,120,'dash']], 'The World':[['시간 정지',220,0,0,'freeze'],['시간 해방',240,45,120,'push']]};
-const players=new Map(),bots=[];let botSerial=0,mapIndex=0,mapChanged=Date.now(),lastBroadcast=0;
-const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),now=()=>Date.now();
-function makeBot(x,y,kind='enemy',owner=null){return {id:'bot'+(++botSerial),name:kind==='ally'?'소환된 수호병':['숲의 도적','돌 갑옷병','황야 사냥꾼','검은 기사'][botSerial%4],x,y,hp:100,maxHp:100,bot:true,kind,owner,respawn:0,face:0,slowUntil:0}}
-for(let i=0;i<5;i++)bots.push(makeBot(180+i*470,250+(i%2)*900));
-function pub(p){return {id:p.id,name:p.name,x:p.x,y:p.y,hp:p.hp,maxHp:p.maxHp,kills:p.kills,deaths:p.deaths,ability:p.ability,owned:p.owned,face:p.face,stunned:p.stunned>now(),buff:p.buff||null}}
-function state(){return {players:[...players.values()].filter(p=>p.authenticated).map(pub),bots:bots.filter(b=>b.hp>0).map(b=>({...b})),map:MAPS[mapIndex],seconds:Math.max(0,300-Math.floor((now()-mapChanged)/1000))}}
-function emit(){io.emit('state',state())}
-function respawn(p){p.respawnAt=now()+2200}
-function persist(p){if(!p?.accountKey||!accounts[p.accountKey])return;Object.assign(accounts[p.accountKey],{kills:p.kills,deaths:p.deaths,owned:p.owned,ability:p.ability});saveAccounts()}
-function kill(attacker,target){if(target.hp>0)return;attacker.kills++;persist(attacker);if(target.bot){target.hp=0;target.respawn=now()+1800}else{target.deaths++;persist(target);respawn(target)}io.emit('feed',{text:`${attacker.name} 처치!`})}
-function targetsFor(p){return [...players.values()].filter(t=>t.authenticated&&t.id!==p.id&&t.hp>0&&t.respawnAt<=now()).concat(bots.filter(b=>b.hp>0&&!(b.kind==='ally'&&b.owner===p.id)))}
-function damage(p,t,amount,knock=0,mode='push'){t.hp-=amount;if(knock){let dx=t.x-p.x,dy=t.y-p.y,d=Math.hypot(dx,dy)||1;if(mode==='pull'){dx=-dx;dy=-dy}t.x=clamp(t.x+dx/d*knock,34,W-34);t.y=clamp(t.y+dy/d*knock,42,H-34)}if(t.hp<=0)kill(p,t)}
-function useSkill(p,slot){const nowMs=now(),idx=slot===2?1:0,defs=SKILLS[p.ability]||SKILLS.Fist,sk=defs[idx];if(nowMs-p.skillAt<3200){return}if(p.hp<=0||p.respawnAt>nowMs)return;p.skillAt=nowMs;
- const [label,range,dmg,kb,type]=sk;let hit=0;
- if(type==='heal'){p.hp=Math.min(100,p.hp+45);io.emit('effect',{x:p.x,y:p.y,type:'heal',label});p.socket.emit('notice','회복 비약으로 체력을 회복했어.');emit();return}
- if(type==='summon'){let owned=bots.filter(b=>b.kind==='ally'&&b.owner===p.id).length;if(owned>=2){p.socket.emit('notice','수호병은 최대 2명까지 소환할 수 있어.');return}let a=Math.random()*Math.PI*2;bots.push(makeBot(p.x+Math.cos(a)*40,p.y+Math.sin(a)*40,'ally',p.id));io.emit('effect',{x:p.x,y:p.y,type:'summon',label});emit();return}
- if(type==='dash'){let a=p.face||0;p.x=clamp(p.x+Math.cos(a)*105,34,W-34);p.y=clamp(p.y+Math.sin(a)*105,42,H-34)}
- const list=targetsFor(p).filter(t=>dist(t,p)<=range);
- for(const t of list){if(type==='line'){let a=p.face||0,dx=t.x-p.x,dy=t.y-p.y,along=dx*Math.cos(a)+dy*Math.sin(a),side=Math.abs(-dx*Math.sin(a)+dy*Math.cos(a));if(along<0||along>range||side>48)continue}
- if(type==='chain'&&hit>=3)continue;
- if(type==='freeze'){if(t.bot){t.slowUntil=nowMs+2300}else t.stunned=nowMs+2300;hit++;continue}
- if(type==='root'||type==='slow'||type==='stun'||type==='poison'||type==='lava'){t.slowUntil=nowMs+(type==='stun'?1500:2200);if(type==='poison')t.poisonUntil=nowMs+2400;if(type==='lava')t.lavaUntil=nowMs+3000}
- damage(p,t,dmg,kb,type==='pull'?'pull':'push');hit++;
- if(type==='drain')p.hp=Math.min(100,p.hp+Math.ceil(dmg*.35));
- }
- io.emit('effect',{x:p.x,y:p.y,type,label,range,face:p.face});p.socket.emit('notice',`${label} 발동 · ${hit}명 적중`);emit();}
-io.on('connection',s=>{
- if([...players.values()].filter(p=>p.authenticated).length>=MAX){s.emit('full');s.disconnect(true);return}
- const p={id:s.id,socket:s,name:'모험가',x:1200+Math.random()*100,y:850+Math.random()*100,hp:100,maxHp:100,kills:0,deaths:0,ability:'Fist',owned:['Fist'],face:0,input:{x:0,y:0},lastAttack:0,skillAt:0,respawnAt:0,stunned:0,authenticated:false,accountKey:null};players.set(s.id,p);
- s.on('auth',async d=>{
-  if(p.authenticated)return;
-  if([...players.values()].filter(x=>x.authenticated).length>=MAX){s.emit('authResult',{ok:false,message:'서버 인원이 가득 찼어.'});return}
-  const name=safeName(d?.name),password=String(d?.password||''),mode=d?.mode;
-  if(name.length<2||name.length>14){s.emit('authResult',{ok:false,message:'계정 이름은 2~14자로 입력해줘.'});return}
-  if(password.length<4||password.length>64){s.emit('authResult',{ok:false,message:'비밀번호는 4~64자로 입력해줘.'});return}
-  const key=name.toLocaleLowerCase('ko-KR');
-  if([...players.values()].some(x=>x!==p&&x.authenticated&&x.accountKey===key)){s.emit('authResult',{ok:false,message:'이 계정은 이미 접속 중이야.'});return}
-  if(mode==='register'){
-   if(accounts[key]){s.emit('authResult',{ok:false,message:'이미 있는 계정 이름이야. 로그인해줘.'});return}
-   const salt=crypto.randomBytes(16).toString('hex');
-   accounts[key]={name,salt,passwordHash:passHash(password,salt),kills:0,deaths:0,owned:['Fist'],ability:'Fist'};
-   if(!saveAccounts()){delete accounts[key];s.emit('authResult',{ok:false,message:'계정을 저장하지 못했어. 서버 저장 공간을 확인해줘.'});return}
-  }else if(mode==='login'){
-   const a=accounts[key];
-   if(!a||!a.salt||!a.passwordHash){s.emit('authResult',{ok:false,message:'계정을 찾을 수 없어. 먼저 새 계정을 만들어줘.'});return}
-   const actual=Buffer.from(passHash(password,a.salt),'hex'),expected=Buffer.from(a.passwordHash,'hex');
-   if(actual.length!==expected.length||!crypto.timingSafeEqual(actual,expected)){s.emit('authResult',{ok:false,message:'계정 이름 또는 비밀번호가 맞지 않아.'});return}
-  }else{s.emit('authResult',{ok:false,message:'회원가입 또는 로그인을 선택해줘.'});return}
-  const a=accounts[key];p.authenticated=true;p.accountKey=key;p.name=a.name;p.kills=a.kills||0;p.deaths=a.deaths||0;
-  p.owned=Array.isArray(a.owned)&&a.owned.includes('Fist')?a.owned:['Fist'];p.ability=p.owned.includes(a.ability)?a.ability:'Fist';
-  p.x=1200+Math.random()*100;p.y=850+Math.random()*100;
-  s.emit('authResult',{ok:true,id:s.id,message:mode==='register'?'회원가입 완료! 게임에 접속했어.':'로그인 성공! 저장된 기록을 불러왔어.',player:{kills:p.kills,deaths:p.deaths,owned:p.owned,ability:p.ability}});emit();
- });
- s.on('move',d=>{if(!p.authenticated||!Number.isFinite(d?.x)||!Number.isFinite(d?.y))return;p.input.x=clamp(d.x,-1,1);p.input.y=clamp(d.y,-1,1);if(Number.isFinite(d.face))p.face=d.face});
- s.on('buy',name=>{if(!p.authenticated||!Object.hasOwn(COSTS,name))return;let price=COSTS[name];if(p.owned.includes(name)){s.emit('notice','이미 보유한 능력이야.');return}if(p.kills<price){s.emit('notice',`${price}킬이 필요해.`);return}p.owned.push(name);persist(p);s.emit('purchased',{name,owned:p.owned,kills:p.kills});emit()});
- s.on('select',name=>{if(p.authenticated&&p.owned.includes(name)){p.ability=name;persist(p);s.emit('selected',name);emit()}});
- s.on('attack',()=>{if(!p.authenticated)return;let t=now();if(t-p.lastAttack<420||p.hp<=0||p.respawnAt>t)return;p.lastAttack=t;let list=targetsFor(p).filter(x=>dist(x,p)<112).sort((a,b)=>dist(a,p)-dist(b,p)),v=list[0];if(!v){s.emit('notice','사거리 안에 적이 없어.');return}damage(p,v,24,32);io.emit('effect',{x:v.x,y:v.y,type:'hit'});emit()});
- s.on('skill',slot=>{if(p.authenticated)useSkill(p,slot===2?2:1)});s.on('disconnect',()=>{persist(p);players.delete(s.id);for(let i=bots.length-1;i>=0;i--)if(bots[i].kind==='ally'&&bots[i].owner===p.id)bots.splice(i,1);emit()});
-});
-setInterval(()=>{let t=now();for(const p of players.values()){if(!p.authenticated)continue;if(p.respawnAt&&t>=p.respawnAt){p.respawnAt=0;p.hp=100;p.x=1150+Math.random()*100;p.y=850+Math.random()*100;p.input={x:0,y:0};p.socket.emit('notice','전투에 복귀했어!')}if(p.hp>0&&p.respawnAt<=t&&p.stunned<=t){let n=Math.hypot(p.input.x,p.input.y)||1,speed=3.7;p.x=clamp(p.x+p.input.x/n*speed,34,W-34);p.y=clamp(p.y+p.input.y/n*speed,42,H-34)}if(p.hp>0&&p.poisonUntil>t&&Math.random()<.08)p.hp=Math.max(1,p.hp-1)}
- for(const b of bots){if(b.hp<=0){if(b.respawn&&t>=b.respawn){b.hp=100;b.x=100+Math.random()*(W-200);b.y=100+Math.random()*(H-200);b.respawn=0}continue}if(b.kind==='ally'){let owner=players.get(b.owner);if(!owner)continue;let enemy=targetsFor(owner).filter(x=>x!==b).sort((a,c)=>dist(a,b)-dist(c,b))[0];if(enemy){let d=dist(enemy,b);if(d>38){b.x=clamp(b.x+(enemy.x-b.x)/d*2.2,34,W-34);b.y=clamp(b.y+(enemy.y-b.y)/d*2.2,42,H-34)}else if(Math.random()<.08)damage(owner,enemy,8,15)}}else{let ts=[...players.values()].filter(x=>x.authenticated&&x.hp>0&&x.respawnAt<=t);if(ts.length){let target=ts.sort((a,c)=>dist(a,b)-dist(c,b))[0],d=dist(target,b);if(d>34&&b.slowUntil<t){b.x=clamp(b.x+(target.x-b.x)/d*.95,34,W-34);b.y=clamp(b.y+(target.y-b.y)/d*.95,42,H-34)}else if(d<=36&&Math.random()<.025){target.hp-=4;if(target.hp<=0){target.deaths++;persist(target);respawn(target)}}}}}
- if(t-mapChanged>=300000){mapIndex=Math.floor(Math.random()*MAPS.length);mapChanged=t;io.emit('notice',`전장이 ${MAPS[mapIndex]}(으)로 바뀌었어.`)}if(t-lastBroadcast>70){lastBroadcast=t;emit()}},33);
-server.listen(PORT,'0.0.0.0',()=>console.log('Rift Arena listening on '+PORT));
+<script src="/socket.io/socket.io.js"></script><script>
+'use strict';
+const list=[['Fist',0,'연타 공격 · 강타'],['Gravity',10,'중력장 · 중력 반전'],['Soap',15,'미끄럼 돌진 · 비눗방울 폭발'],['Earthquake',20,'지면 강타 · 균열 파동'],['Storm',30,'돌풍 · 폭풍 소용돌이'],['Bot Summon',35,'호위병 소환 · 돌격 명령'],['Mecha',40,'레이저 포격 · 강철 해머'],['Poseidon',45,'삼지창 투척 · 해일 소환'],['Alchemist',50,'산성 물약 · 회복 비약'],['Character',55,'검사의 회전베기 · 마법사의 별빛'],['Thor',60,'묠니르 투척 · 천둥 강림'],['Blood God',70,'핏빛 촉수 · 생명 흡수'],['Bone',80,'푸른 뼈 장벽 · 주황 뼈 폭발'],['Static',90,'연쇄 번개 · 과부하'],['Lava',100,'용암 웅덩이 · 화산 분출'],['Soul Harvester',105,'영혼 사슬 · 수확자의 일격'],['Plant',110,'덩굴 속박 · 가시 폭발'],['Spider',130,'거미줄 발사 · 웹 스윙'],['The World',200,'시간 정지 · 시간 해방']];
+let socket=null,myId=null,me=null,state={players:[],bots:[],map:'초원의 결투장',seconds:300},owned=['Fist'],equipped='Fist',keys={},touch={x:0,y:0},face=0,fx=[],lastMove=0,shopOwnedOnly=false;
+const KO={Fist:'주먹',Gravity:'중력',Soap:'비누',Earthquake:'지진',Storm:'폭풍','Bot Summon':'소환술',Mecha:'메카',Poseidon:'포세이돈',Alchemist:'연금술사',Character:'용사',Thor:'토르','Blood God':'피의 신',Bone:'뼈',Static:'전격',Lava:'용암','Soul Harvester':'영혼 수확자',Plant:'식물',Spider:'거미','The World':'더 월드'},ko=n=>KO[n]||n;
+const $=id=>document.getElementById(id),screens=['home','lobby','shopScreen','game'];function show(id){screens.forEach(s=>$(s).classList.toggle('hidden',s!==id))}function say(t){$('toast').textContent=t;$('toast').classList.remove('hidden');clearTimeout(say.t);say.t=setTimeout(()=>$('toast').classList.add('hidden'),2200)}
+function syncInfo(){let k=me?.kills||0;$('lobbyInfo').textContent=`킬 ${k} · 보유 능력 ${owned.length}개 · 장착 ${ko(equipped)}`;$('wallet').textContent=`현재 킬: ${k}`;$('kills').textContent=k;$('hp').textContent=me?.hp??100;setSkillLabels()}
+async function connect(mode){
+ const name=$('nickname').value.trim(),password=$('password').value;
+ if(name.length<2||name.length>14){say('계정 이름은 2~14자로 입력해줘.');return}
+ if(password.length<4){say('비밀번호는 4자 이상 입력해줘.');return}
+ $('conn').textContent='● 계정 확인 중';
+ try{
+  if(socket)socket.disconnect();
+  socket=io({transports:['websocket','polling'],timeout:15000,reconnection:true});
+  socket.on('connect',()=>{socket.emit('auth',{name,password,mode});$('conn').textContent='● 게임 서버 인증 중'});
+  socket.on('connect_error',()=>{$('conn').textContent='● 서버 연결 실패';say('게임 서버에 연결할 수 없어. 서버가 실행 중인지 확인해줘.')});
+  socket.on('full',()=>say('현재 방이 가득 찼어. 최대 20명까지 접속 가능해.'));
+  socket.on('authResult',d=>{if(!d.ok){say(d.message||'계정 확인에 실패했어.');socket.disconnect();return}myId=d.id;owned=d.player.owned||['Fist'];equipped=d.player.ability||'Fist';$('conn').textContent='● 온라인 연결 완료';$('shareHint').textContent='친구도 같은 서버 주소로 접속하면 이 전장에서 만날 수 있어: '+location.origin;show('lobby');syncInfo();say(d.message)});
+  socket.on('state',s=>{state=s;me=s.players.find(p=>p.id===myId);if(me){if(me.owned)owned=me.owned;equipped=me.ability||equipped;syncInfo()}});
+  socket.on('purchased',d=>{owned=d.owned;renderShop();syncInfo();say(ko(d.name)+' 능력을 구매했어!')});
+  socket.on('selected',n=>{equipped=n;syncInfo();say(ko(n)+' 장착 완료')});
+  socket.on('notice',say);socket.on('feed',f=>{let e=document.createElement('div');e.textContent=f.text;$('feed').prepend(e);setTimeout(()=>e.remove(),2800)});socket.on('effect',e=>fx.push({...e,t:performance.now()}));
+ }catch(e){$('conn').textContent='● 연결 실패';say(e.message||'게임 서버에 연결하지 못했어.')}
+}
+$('login').onclick=()=>connect('login');$('register').onclick=()=>connect('register');$('shareRoom').onclick=async()=>{try{await navigator.clipboard.writeText(location.origin);say('초대 주소를 복사했어. 친구에게 보내줘!')}catch{say('친구에게 이 주소를 직접 공유해줘: '+location.origin)}};$('exit').onclick=()=>{socket?.disconnect();socket=null;show('home')};$('fight').onclick=()=>{show('game');resize();say('WASD 이동 · Q 공격 · E/R 능력 기술')};$('shop').onclick=()=>{shopOwnedOnly=false;renderShop();show('shopScreen')};$('equip').onclick=()=>{shopOwnedOnly=true;renderShop();show('shopScreen')};$('close').onclick=()=>show('lobby');$('toLobby').onclick=()=>{socket?.emit('move',{x:0,y:0,face});show('lobby')};
+function renderShop(){ $('shopTitle').textContent=shopOwnedOnly?'능력 장착':'능력 상점';$('cards').innerHTML='';list.filter(a=>!shopOwnedOnly||owned.includes(a[0])).forEach(a=>{let have=owned.includes(a[0]),can=(me?.kills||0)>=a[1],card=document.createElement('div');card.className='card';let info=document.createElement('div'),b=document.createElement('b'),d=document.createElement('small'),r=document.createElement('small');b.textContent=ko(a[0]);d.textContent=a[2];r.textContent=`필요 킬 ${a[1]} · ${have?'보유 중':can?'구매 가능':'킬 부족'}`;info.append(b,d,r);let btn=document.createElement('button');btn.textContent=have?(equipped===a[0]?'장착됨':'장착'):'구매';btn.disabled=have?equipped===a[0]:!can;btn.onclick=()=>{if(have)socket.emit('select',a[0]);else socket.emit('buy',a[0])};card.append(info,btn);$('cards').append(card)})}
+function setSkillLabels(){$('e').innerHTML='E <small>'+((list.find(a=>a[0]===equipped)||list[0])[2].split(' · ')[0])+'</small>';$('r').innerHTML='R <small>'+((list.find(a=>a[0]===equipped)||list[0])[2].split(' · ')[1])+'</small>'}
+function attack(){if(socket)socket.emit('attack')}function skill(n){if(socket)socket.emit('skill',n)}$('q').onclick=attack;$('e').onclick=()=>skill(1);$('r').onclick=()=>skill(2);
+const c=$('field'),lb=$('labels');let ctx=c.getContext('2d'),camX=0,camY=0,zoom=1,viewW=960,viewH=600,dpr=1,labelQ=[],mapCache=null,mapCacheName='';const disp=new Map();
+function resize(){const a=$('game'),w=a.clientWidth,h=a.clientHeight-58;if(w<=0||h<=0)return;zoom=Math.max(1,Math.min(Math.round(h/540),Math.floor(w/480)));viewW=Math.ceil(w/zoom);viewH=Math.ceil(h/zoom);c.width=viewW;c.height=viewH;c.style.width=viewW*zoom+'px';c.style.height=viewH*zoom+'px';dpr=Math.min(devicePixelRatio||1,2);lb.width=Math.round(w*dpr);lb.height=Math.round(h*dpr);lb.style.width=w+'px';lb.style.height=h+'px';ctx.imageSmoothingEnabled=false}
+window.addEventListener('resize',resize);window.addEventListener('blur',()=>{keys={};touch.x=0;touch.y=0});
+const palettes=[['#293c4b','#527b8a','#d6b58b','#493b32','#d0d6c5'],['#4b2d32','#9d5148','#e0b68b','#39252b','#e1bd72'],['#35452f','#75904b','#d2aa7e','#332b22','#c6c9a0'],['#40334c','#79649a','#d7b58f','#2c2638','#d8c5a1'],['#34434d','#9c7c4e','#d7ae83','#34302b','#d4d8dc']];
+function hash(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h)}
+function px(x,y,w,h,col){ctx.fillStyle=col;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+function drawPerson(p,bot=false){let x=Math.round(p.x),y=Math.round(p.y),t=performance.now()/150,walking=Math.sin(t+(hash(p.id)%9))*Math.min(4,(p.mv||0)*8),pal=bot?['#493c36','#a56a48','#c89b72','#2e2925','#d6c49a']:palettes[hash(p.id)%palettes.length],skin=pal[2],armor=pal[1],dark=pal[0],cloth=pal[3],metal=pal[4],bob=Math.abs(Math.sin(t+(hash(p.id)%5)))*1.5;
+ px(x-10,y+13,20,5,'#17201899');
+ // boots and articulated legs
+ px(x-7,y+6,5,8,cloth);px(x+2,y+6,5,8,cloth);px(x-8+Math.round(walking),y+12,7,4,'#282522');px(x+1-Math.round(walking),y+12,7,4,'#282522');px(x-7,y+8,4,2,metal);px(x+2,y+8,4,2,metal);
+ // cloak / torso silhouette
+ px(x-10,y-8-bob,20,16,dark);px(x-8,y-7-bob,16,14,armor);px(x-6,y-5-bob,12,9,metal);px(x-4,y-4-bob,8,8,armor);px(x-2,y-3-bob,3,6,'#d6b45d');
+ // shoulder guards and arms
+ px(x-13,y-7-bob,5,7,dark);px(x-12,y-6-bob,4,5,metal);px(x+8,y-7-bob,5,7,dark);px(x+9,y-6-bob,4,5,metal);px(x-13,y+1-bob,4,7,skin);px(x+9,y+1-bob,4,7,skin);
+ // head, hair/helmet, face
+ px(x-7,y-20-bob,14,13,skin);px(x-8,y-21-bob,16,5,dark);px(x-7,y-23-bob,13,4,armor);px(x-6,y-18-bob,3,3,'#211f1a');px(x+3,y-18-bob,3,3,'#211f1a');px(x-3,y-12-bob,7,2,'#70483a');px(x-8,y-13-bob,3,4,dark);px(x+6,y-13-bob,3,4,dark);
+ // weapon silhouette
+ px(x+12,y-8-bob,3,18,'#70543b');px(x+11,y-10-bob,5,4,metal);px(x+12,y-14-bob,3,6,'#d9d4b5');
+ // class accent
+ if(p.ability==='Thor'){px(x-13,y-25-bob,4,5,'#e9cf6e');px(x+9,y-25-bob,4,5,'#e9cf6e')}if(p.ability==='Spider'){px(x-13,y-9-bob,4,4,'#d3d3d3');px(x+10,y-9-bob,4,4,'#d3d3d3')}if(p.ability==='Lava'){px(x-9,y+1-bob,3,4,'#f28b39');px(x+6,y+1-bob,3,4,'#f28b39')}
+ // name and health
+ px(x-16,y-34,32,4,'#171b18');px(x-15,y-33,30,2,'#743d38');px(x-15,y-33,30*Math.max(0,p.hp)/100,2,'#a8d17b');labelQ.push([p.name,x,y-38,bot]);
+}
+function drawTree(x,y,kind=0){px(x-17,y+12,36,8,'#17231b88');px(x-5,y-8,10,25,'#65472d');px(x-3,y-6,4,19,'#9a7041');px(x-23,y-25,46,28,kind?'#36543a':'#42683e');px(x-17,y-34,34,23,kind?'#456a43':'#557947');px(x-9,y-42,18,17,'#66884a');px(x-13,y-27,8,7,'#86a65a');}
+function drawRuin(x,y){px(x-24,y-5,48,24,'#594d3b');px(x-20,y-19,8,39,'#827458');px(x+12,y-19,8,39,'#827458');px(x-22,y-22,12,5,'#b19b6d');px(x+10,y-22,14,5,'#b19b6d');px(x-17,y+2,34,4,'#3b342a');px(x-6,y+5,12,14,'#302e25');}
+function drawMap(map){let forest=map.includes('나무')||map.includes('초원'),desert=map.includes('모래'),ice=map.includes('얼음'),lava=map.includes('화산'),base=forest?'#36543a':desert?'#a77b4b':ice?'#527b89':lava?'#68463a':'#4b5144',alt=forest?'#3d5e40':desert?'#b58955':ice?'#628b98':lava?'#80503a':'#59604b';
+ px(0,0,2400,1800,base);
+ const hm=hash(map);for(let y=0;y<1800;y+=32)for(let x=0;x<2400;x+=32){let n=(Math.floor(x/32)*17+Math.floor(y/32)*31+hm)%11;px(x,y,32,32,n<4?alt:base);if(n===0){px(x+6,y+8,3,3,'#ffffff14');px(x+22,y+23,4,2,'#17251a22')}if(n===5&&forest)px(x+14,y+17,4,3,'#9b9c62');if(n===8){px(x+4,y+25,5,3,'#18251b55')}if(n===9){px(x+11,y+6,3,8,forest?'#78934d':'#d3b17a');px(x+15,y+11,4,3,forest?'#9bb36a':'#ead09b')}}
+ // 경계와 지형물은 일정한 픽셀 간격으로 배치
+ for(let x=0;x<2400;x+=32){px(x,0,32,32,'#263329');px(x,1768,32,32,'#263329')}
+ for(let y=0;y<1800;y+=32){px(0,y,32,32,'#263329');px(2368,y,32,32,'#263329')}
+ for(let row=0;row<4;row++)for(let col=0;col<7;col++){let x=150+col*340+(row%2)*95,y=160+row*430;let n=(row*7+col+hash(map))%4;if(forest)drawTree(x,y,n%2);else if(desert){px(x-24,y+14,48,7,'#745331');px(x-18,y-8,36,22,'#c6a06b');px(x-12,y-14,24,8,'#d9b77e')}else if(ice){px(x-22,y+5,44,17,'#8db6bd');px(x-12,y-22,24,28,'#a7d0d2');px(x-7,y-31,14,11,'#d4e5d9')}else drawRuin(x,y)}
+ // 중앙 유적과 넓은 우회 공간
+ for(let cy=0;cy<2;cy++)for(let cx=0;cx<3;cx++){let x=850+cx*270,y=690+cy*250;px(x-55,y-35,110,70,'#403c31');px(x-47,y-27,94,54,'#8e805c');px(x-35,y-15,70,30,'#625942');px(x-10,y-10,20,20,'#39372d')}
+}
+function buildMap(map){const off=document.createElement('canvas');off.width=2400;off.height=1800;const real=ctx;ctx=off.getContext('2d');drawMap(map);ctx=real;mapCache=off;mapCacheName=map}
+function draw(){if(!$('game').classList.contains('hidden')){const now=performance.now(),dt=Math.min(.1,(now-(draw.l||now))/1000),k=1-Math.exp(-dt*14),seen=new Set();draw.l=now;
+ const sm=e=>{let d=disp.get(e.id);if(!d||Math.hypot(e.x-d.x,e.y-d.y)>250)d={x:e.x,y:e.y,mv:0};else{const ox=d.x,oy=d.y;d.x+=(e.x-d.x)*k;d.y+=(e.y-d.y)*k;d.mv=Math.hypot(d.x-ox,d.y-oy)}disp.set(e.id,d);seen.add(e.id);return {...e,x:d.x,y:d.y,mv:d.mv}};
+ const bots=state.bots.map(sm),pls=state.players.map(sm);for(const id of [...disp.keys()])if(!seen.has(id))disp.delete(id);
+ if(mapCacheName!==state.map)buildMap(state.map);
+ ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,viewW,viewH);const focus=pls.find(p=>p.id===myId);
+ camX=focus?Math.max(0,Math.min(2400-viewW,focus.x-viewW/2)):Math.max(0,(2400-viewW)/2);camY=focus?Math.max(0,Math.min(1800-viewH,focus.y-viewH/2)):Math.max(0,(1800-viewH)/2);
+ const sx=Math.floor(camX),sy=Math.floor(camY);ctx.save();ctx.translate(-sx,-sy);labelQ=[];
+ ctx.drawImage(mapCache,sx,sy,Math.min(viewW,2400-sx),Math.min(viewH,1800-sy),sx,sy,Math.min(viewW,2400-sx),Math.min(viewH,1800-sy));
+ bots.forEach(b=>{if(b.hp>0)drawPerson(b,true)});pls.forEach(p=>{if(p.hp>0)drawPerson(p,false)});
+ fx=fx.filter(f=>now-f.t<700);fx.forEach(f=>{let age=(now-f.t)/700,r=(f.range||80)*(0.35+age*.65);ctx.save();ctx.globalAlpha=1-age;ctx.lineWidth=5;ctx.strokeStyle=f.type==='heal'?'#a9ed8a':f.type==='lava'?'#ff8746':f.type==='freeze'?'#8de7ff':'#ffe08a';ctx.beginPath();ctx.arc(f.x,f.y,r,0,Math.PI*2);ctx.stroke();if(f.type==='line'){ctx.beginPath();ctx.moveTo(f.x,f.y);ctx.lineTo(f.x+Math.cos(f.face||0)*r*1.8,f.y+Math.sin(f.face||0)*r*1.8);ctx.stroke()}ctx.restore()});ctx.restore();
+ const L=lb.getContext('2d');L.setTransform(1,0,0,1,0,0);L.clearRect(0,0,lb.width,lb.height);L.setTransform(dpr,0,0,dpr,0,0);L.textAlign='center';L.lineJoin='round';L.font=(zoom>=3?15:13)+"px Galmuri11,'Nanum Gothic','Malgun Gothic',sans-serif";L.lineWidth=3;L.strokeStyle='#111';
+ labelQ.forEach(([n,x,y,bot])=>{const X=(x-sx)*zoom,Y=(y-sy)*zoom-2;L.strokeText(n,X,Y);L.fillStyle=bot?'#f0b8a4':'#fff0ce';L.fillText(n,X,Y)});
+ drawMiniMap();$('mapName').textContent=state.map;$('timer').textContent=Math.floor(state.seconds/60)+':'+String(state.seconds%60).padStart(2,'0')}requestAnimationFrame(draw)}
+
+function drawMiniMap(){const m=$('miniMap'),g=m.getContext('2d');g.clearRect(0,0,240,180);g.fillStyle='#304a35';g.fillRect(0,0,240,180);for(let x=0;x<240;x+=8)for(let y=0;y<180;y+=8){let n=(x*13+y*7+hash(state.map))%9;if(n<3){g.fillStyle='#426442';g.fillRect(x,y,8,8)}}g.fillStyle='#8b7650';for(let i=0;i<7;i++){g.fillRect(12+i*31,18+(i%2)*135,5,5)}state.bots.forEach(b=>{g.fillStyle=b.kind==='ally'?'#65d6d0':'#d66a56';g.fillRect(b.x/10-2,b.y/10-2,4,4)});state.players.forEach(p=>{g.fillStyle=p.id===myId?'#ffe27a':'#8ec8ff';g.fillRect(p.x/10-3,p.y/10-3,6,6)});g.strokeStyle='#e5d49a';g.lineWidth=2;g.strokeRect(1,1,238,178)}
+let lastSent={x:9,y:9,face:9},lastSentT=0;function movement(){let t=performance.now();if(socket&&me&&!$('game').classList.contains('hidden')&&t-lastMove>40){lastMove=t;let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+touch.x,dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+touch.y,n=Math.hypot(dx,dy)||1;if(dx||dy)face=Math.atan2(dy,dx);const o={x:dx/n*(dx?1:0),y:dy/n*(dy?1:0),face};if(o.x!==lastSent.x||o.y!==lastSent.y||Math.abs(o.face-lastSent.face)>.08||t-lastSentT>600){lastSent=o;lastSentT=t;socket.emit('move',o)}}requestAnimationFrame(movement)}
+window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();keys[k]=true;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(k==='q')attack();if(k==='e')skill(1);if(k==='r')skill(2)});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);document.querySelectorAll('[data-dir]').forEach(b=>{let d=b.dataset.dir;b.onpointerdown=e=>{e.preventDefault();if(d==='left')touch.x=-1;if(d==='right')touch.x=1;if(d==='up')touch.y=-1;if(d==='down')touch.y=1};b.onpointerup=b.onpointercancel=b.onpointerleave=()=>{if(d==='left'||d==='right')touch.x=0;else touch.y=0}});
+function beginIntro(){const intro=$('intro');if(!intro||intro.classList.contains('hidden'))return;intro.style.transition='opacity .45s steps(6,end)';intro.style.opacity='0';setTimeout(()=>{intro.classList.add('hidden');intro.style.opacity='';show('home')},460)}
+$('introStart').addEventListener('click',e=>{e.stopPropagation();beginIntro()});$('intro').addEventListener('click',beginIntro);window.addEventListener('keydown',e=>{if(!$('intro').classList.contains('hidden')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();beginIntro()}});
+setSkillLabels();requestAnimationFrame(draw);requestAnimationFrame(movement);
+</script></body></html>
